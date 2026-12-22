@@ -197,6 +197,12 @@ function addRoutes(app, peliasConfig) {
     )
   );
 
+  // fuzzy street search is opt-in and only runs when autocomplete found nothing
+  const fuzzyFallbackShouldExecute = all(
+    not(hasResponseDataOrRequestErrors),
+    (req) => req.clean.fuzzy === true
+  );
+
   // helpers to replace vague booleans
   const geometricFiltersApply = true;
 
@@ -269,6 +275,9 @@ function addRoutes(app, peliasConfig) {
       middleware.requestLanguage,
       middleware.sizeCalculator(),
       controllers.search(peliasConfig, esclient, queries.autocomplete, not(hasResponseDataOrRequestErrors)),
+      // opt-in: when nothing matched, look for streets with a similar name
+      controllers.search(peliasConfig, esclient, queries.autocomplete_fuzzy, fuzzyFallbackShouldExecute),
+      middleware.rankFuzzyMatches(),
       middleware.distance('focus.point.'),
       middleware.confidenceScore(peliasConfig.api),
       middleware.applyOverrides(),

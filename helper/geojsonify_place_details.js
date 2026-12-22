@@ -12,6 +12,8 @@ const DETAILS_PROPS = [
   { name: 'postalcode_gid',    type: 'string' },
   { name: 'confidence',        type: 'default' },
   { name: 'match_type',        type: 'string' },
+  { name: 'match_method',      type: 'string' },
+  { name: 'match_similarity',  type: 'default' },
   { name: 'distance',          type: 'default' },
   { name: 'accuracy',          type: 'string' },
   { name: 'country',           type: 'string' },

@@ -10,8 +10,8 @@ This fork contains custom modifications to use a customized version of pelias-qu
 ## Version
 
 - **Base version**: pelias/api master (as of December 2025)
-- **Custom version**: v1.0.6
-- **Docker image**: `tiskel/pelias-api:v1.0.6`
+- **Custom version**: v3.1.0
+- **Docker image**: `tiskel/pelias-api:v3.1.0`
 
 ## Changes
 
@@ -416,6 +416,23 @@ USER pelias
 - `64764e93` - "Disable tests in Dockerfile for custom build"
 - `4ed1cd96` - "Fix Windows line endings (CRLF) in shell scripts"
 - `8ac92ab2` - "Fix Dockerfile to handle line endings conversion as root user"
+
+### 9. Fuzzy Street Search in Autocomplete (v3.1.0)
+
+**Problem**: One wrong letter in a street name ("Wejgla" for "Rudolfa Weigla") gives an empty list. Speech recognition makes such mistakes often.
+
+**Solution**: Opt-in parameter `fuzzy=1` for `/v1/autocomplete`. When the normal query finds nothing, a second query looks for streets with a similar name. Without the parameter nothing changes. No reindexing is needed.
+
+- Only the street name may differ: the housenumber and the town still have to match.
+- Without a town in the text only streets up to 100 km from `focus.point` count.
+- Words like "Street", "ulica" or "вулиця" do not count as similarity (Polish, English, Ukrainian, Russian; add more in `helper/streetType.js`).
+- When the street exists and only its number is unknown, no other street is offered.
+
+With `fuzzy=1` every result has `match_method` (`exact` or `fuzzy`), and fuzzy ones also `match_similarity` (0 to 1). **A result other than `exact` is a suggestion and has to be confirmed by the customer**: for a street which does not exist the search can return a similar one.
+
+**Files Modified**: `routes/v1.js`, `query/autocomplete.js`, `sanitizer/autocomplete.js`, `helper/geojsonify_place_details.js`
+
+**Files Added**: `query/autocomplete_fuzzy.js`, `middleware/rankFuzzyMatches.js`, `sanitizer/_fuzzy.js`, `helper/textSimilarity.js`, `helper/streetType.js`, `helper/splitStreetAndNumber.js`
 
 ## Docker Image Details
 

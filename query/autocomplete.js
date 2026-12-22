@@ -88,7 +88,7 @@ query.filter( views.focus_point_filter );
   map request variables to query variables for all inputs
   provided by this HTTP request.
 **/
-function generateQuery( clean ){
+function createVars( clean ){
 
   const vs = new peliasQuery.Vars( defaults );
 
@@ -211,10 +211,15 @@ function generateQuery( clean ){
     vs.var('admin:add_name_lang_to_multimatch:field', field);
   }
 
+  return vs;
+}
+
+function generateQuery( clean ){
   return {
     type: 'autocomplete',
-    body: query.render(vs)
+    body: query.render( createVars( clean ) )
   };
 }
 
 module.exports = generateQuery;
+module.exports.createVars = createVars;
