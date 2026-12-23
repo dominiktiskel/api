@@ -2,6 +2,7 @@ const logger = require('pelias-logger').get('api');
 const Debug = require('../helper/debug');
 const debugLog = new Debug('santizer:text:pelias_parser');
 const unicode = require('../helper/unicode');
+const streetOrdinal = require('../helper/streetOrdinal');
 const Tokenizer = require('pelias-parser/tokenization/Tokenizer');
 const Solution = require('pelias-parser/solver/Solution');
 const AddressParser = require('pelias-parser/parser/AddressParser');
@@ -47,7 +48,7 @@ function _sanitize (raw, clean, req) {
 
     // tokenize text
     const start = new Date();
-    const tokenizer = new Tokenizer(text);
+    const tokenizer = new Tokenizer(streetOrdinal.hide(text));
     parser.classify(tokenizer);
     parser.solve(tokenizer);
 
@@ -67,7 +68,7 @@ function _sanitize (raw, clean, req) {
             s.pair,
             (text, c, i) => {
               const delim = (i === 0) ? '' : ',';
-              return `${text}${delim} ${c.classification.label}='${c.span.body}'`;
+              return `${text}${delim} ${c.classification.label}='${streetOrdinal.restore(c.span.body)}'`;
             },
             `${s.score.toFixed(2)} ➜`
           ));
@@ -80,7 +81,7 @@ function _sanitize (raw, clean, req) {
     // parse text with pelias/parser
     clean.text = text;
     clean.parser = 'pelias';
-    clean.parsed_text = parse(tokenizer);
+    clean.parsed_text = _.mapValues(streetOrdinal.numberLast(parse(tokenizer)), streetOrdinal.restore);
   }
 
   return messages;

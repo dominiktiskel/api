@@ -455,6 +455,18 @@ To add a language: rules in `helper/sound/` here and in `sound.js` of `docker/im
 
 **Files Added**: `query/autocomplete_sound.js`, `middleware/rankSoundMatches.js`, `helper/soundSimilarity.js`, `helper/sound/index.js`, `helper/sound/pl.js`, `helper/sound/uk.js`, `query/view/hard_filters.js`
 
+### 11. Streets Starting with a Number (v3.2.0)
+
+Affects `/v1/autocomplete` (and `/v1/search` when libpostal found nothing, it then uses the same parser code), only names which start with a number and a Cyrillic ending: "4-й Транзитний провулок 21", "3-тя Садова вулиця 5", also with the type first: "провулок 4-й Транзитний 21". Every other query is sent to Elasticsearch unchanged.
+
+pelias-parser splits words on the hyphen and takes any number for a housenumber. The street became "й Транзитний провулок" and the 5th or the 7th lane could come first; "3-тя Садова вулиця 5" became the street "тя Садова вулиця", number 3.
+
+- `helper/streetOrdinal.js`: the number is hidden from the parser and put back in the parsed fields. "4й" is read as "4-й", as the map writes it. The housenumber goes last in `parsed_text.subject`, as in the names in the index.
+- `query/view/exact_house_boost.js`: house 8 before 8а and 80 on these streets.
+- `query/autocomplete.js`: with the type first, `phrase:slop` grows to the number of words. On the map the type is mostly last, and it could not move that far ("4-й" counts as two words), so nothing was found.
+
+Not covered: the number without an ending ("4 Транзитний провулок 21") and the housenumber first ("21 4-й Транзитний провулок"). Abbreviated types ("пров.", "вул.") find nothing on any Ukrainian street, the index has only full words.
+
 ## Docker Image Details
 
 **Image name**: `tiskel/pelias-api:v1.0.6`

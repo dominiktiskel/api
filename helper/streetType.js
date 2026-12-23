@@ -50,3 +50,6 @@ module.exports = (street) => {
   if (index < 0 || rest.every(word => ARTICLES.has(word))) { return { words, type: undefined, typeWord: undefined }; }
   return { words: rest, type: lookup.get(words[index]).type, typeWord: words[index] };
 };
+
+// every spelling of the Ukrainian and Russian types
+module.exports.CYRILLIC_TYPES = [].concat(...Object.values(TYPES.find(({ position }) => position === 'any').words));

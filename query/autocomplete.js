@@ -5,6 +5,7 @@ const textParser = require('./text_parser_pelias');
 const config = require('pelias-config').generate();
 const placeTypes = require('../helper/placeTypes');
 const toSingleField = require('./view/helper').toSingleField;
+const streetOrdinal = require('../helper/streetOrdinal');
 
 // additional views (these may be merged in to pelias/query at a later date)
 var views = {
@@ -19,6 +20,7 @@ var views = {
   focus_point_filter:         require('./view/focus_point_distance_filter'),
   ngrams_name_only_boost:     require('./view/ngrams_name_only_boost'),
   address_street_boost:       require('./view/address_street_boost'),
+  exact_house_boost:          require('./view/exact_house_boost'),
   category_type_boost:        require('./view/category_type_boost')
 };
 
@@ -65,6 +67,9 @@ query.score( views.ngrams_name_only_boost );
 
 // boost venues where the query matches their street name
 query.score( views.address_street_boost );
+
+// boost the exact housenumber on streets which start with a number
+query.score( views.exact_house_boost );
 
 // boost venues whose category matches a detected type word in the query
 query.score( views.category_type_boost );
@@ -190,6 +195,12 @@ function createVars( clean ){
   // run the address parser
   if( clean.parsed_text ){
     textParser( clean, vs );
+
+    // "провулок 4-й Транзитний": the type stands on the other side on the map
+    const slop = streetOrdinal.slop( clean.parsed_text );
+    if( slop > vs.var( 'phrase:slop' ).get() ){
+      vs.var( 'phrase:slop', slop );
+    }
   }
 
   // set the 'add_name_to_multimatch' variable only in the case where one

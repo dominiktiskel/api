@@ -45,6 +45,55 @@ module.exports.tests.text_parser = function (test, common) {
     admin: 'london'
   }]);
 
+  // UKR queries, streets which start with a number
+  cases.push(['4-й Транзитний провулок 21, Житомир', {
+    subject: '4-й Транзитний провулок 21',
+    housenumber: '21',
+    street: '4-й Транзитний провулок',
+    admin: 'Житомир'
+  }]);
+
+  cases.push(['4-й Транзитний провулок, Житомир', {
+    subject: '4-й Транзитний провулок',
+    street: '4-й Транзитний провулок',
+    admin: 'Житомир'
+  }]);
+
+  cases.push(['3-тя Садова вулиця 5, Київ', {
+    subject: '3-тя Садова вулиця 5',
+    housenumber: '5',
+    street: '3-тя Садова вулиця',
+    admin: 'Київ'
+  }]);
+
+  cases.push(['192-га Садова вулиця 7а, Київ', {
+    subject: '192-га Садова вулиця 7а',
+    housenumber: '7а',
+    street: '192-га Садова вулиця',
+    admin: 'Київ'
+  }]);
+
+  cases.push(['1-й провулок Кармелюка 5', {
+    subject: '1-й провулок Кармелюка 5',
+    housenumber: '5',
+    street: '1-й провулок Кармелюка'
+  }]);
+
+  cases.push(['провулок 4-й Транзитний 21', {
+    subject: 'провулок 4-й Транзитний 21',
+    housenumber: '21',
+    street: 'провулок 4-й Транзитний'
+  }]);
+
+  // POL queries, streets which start with a number
+  cases.push(['3 Maja 5', {
+    subject: '3 Maja 5'
+  }]);
+
+  cases.push(['1 Maja 5', {
+    subject: '1 Maja 5'
+  }]);
+
   // Query with one token
   cases.push(['yugolsavia', {
     subject: 'yugolsavia'
