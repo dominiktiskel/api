@@ -8,6 +8,7 @@ const streetType = require('../helper/streetType');
  * Only for requests with the `fuzzy` flag. Marks every result with the way it was found:
  *
  *   match_method      exact: by the autocomplete query, fuzzy: by the fallback query
+ *                     (phonetic is set in middleware/rankSoundMatches)
  *   match_similarity  0 to 1, how close the street name is to the searched one (fuzzy only)
  *
  * and puts the fuzzy candidates in order: the most similar name first, then the nearest.
@@ -109,7 +110,7 @@ module.exports = () => (req, res, next) => {
 
   if (_.get(res, 'meta.query_type') === 'autocomplete_fuzzy') {
     res.data = rank(req.clean, res.data);
-  } else {
+  } else if (_.get(res, 'meta.query_type') !== 'autocomplete_sound') {
     res.data.forEach(doc => { doc.match_method = 'exact'; });
   }
   next();

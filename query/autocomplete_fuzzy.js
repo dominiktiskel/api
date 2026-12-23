@@ -5,6 +5,7 @@ const toMultiFields = require('./view/helper').toMultiFields;
 const createVars = require('./autocomplete').createVars;
 const splitStreetAndNumber = require('../helper/splitStreetAndNumber');
 const streetType = require('../helper/streetType');
+const addHardFilters = require('./view/hard_filters');
 
 /**
   Fallback for autocomplete: streets and addresses whose street name is similar to the
@@ -34,8 +35,7 @@ const adminFields = placeTypes.concat(['locality_a', 'region_a', 'country_a']);
 
 const views = {
   admin_multi_match_first: require('./view/admin_multi_match_first'),
-  admin_multi_match_last: require('./view/admin_multi_match_last'),
-  focus_point_filter: require('./view/focus_point_distance_filter')
+  admin_multi_match_last: require('./view/admin_multi_match_last')
 };
 
 function similarWords(fields, words) {
@@ -136,15 +136,7 @@ function generateQuery(clean) {
   query.score(views.admin_multi_match_last(adminFields), 'must');
   query.score(peliasQuery.view.focus(peliasQuery.view.leaf.match_all));
 
-  // the same hard filters as in the autocomplete query
-  query.filter(peliasQuery.view.sources);
-  query.filter(peliasQuery.view.layers);
-  query.filter(peliasQuery.view.boundary_rect);
-  query.filter(peliasQuery.view.boundary_circle);
-  query.filter(peliasQuery.view.leaf.multi_match('boundary_country'));
-  query.filter(peliasQuery.view.categories);
-  query.filter(peliasQuery.view.boundary_gid);
-  query.filter(views.focus_point_filter);
+  addHardFilters(query);
   query.filter(aroundFocusPoint(clean, RADIUS));
 
   return {

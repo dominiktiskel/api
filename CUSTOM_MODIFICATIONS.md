@@ -434,6 +434,27 @@ With `fuzzy=1` every result has `match_method` (`exact` or `fuzzy`), and fuzzy o
 
 **Files Added**: `query/autocomplete_fuzzy.js`, `middleware/rankFuzzyMatches.js`, `sanitizer/_fuzzy.js`, `helper/textSimilarity.js`, `helper/streetType.js`, `helper/splitStreetAndNumber.js`
 
+### 10. Search for Streets by Sound (v3.2.0)
+
+**Problem**: The fuzzy search (9) compares letters. "Ruzwelta" is five letters away from "Roosevelta" and is not found, although the two sound almost the same.
+
+**Solution**: Under the same `fuzzy=1`, before the fuzzy query, a query for streets that **sound** like the searched one. Only for a text with a town and a housenumber, and only in countries whose language has rules (Polish and Ukrainian). Everything else works as in 9.
+
+- The index gives the candidates: houses in that town with that number whose street shares pieces of its sound with the searched name (`address_parts.street.sound_pl` and `sound_uk`, made by `docker/images/schema`). The names are then compared in the API, so rules and thresholds can change without a new import.
+- One street has to stand out: at least 0.75 alike, and 0.06 more than the next one. Otherwise nothing is returned.
+- When the street exists and only its number is unknown, no other street is offered.
+- The letters of the searched name choose the language: Latin is Polish, Cyrillic is Ukrainian (with the letters and endings only Russian has).
+- In Ukrainian the type and the number of a street count, because many streets differ only in them: `вулиця Миру` and `провулок Миру`, `1-й` and `2-й провулок Кармелюка`.
+- With `fuzzy=1` a number the parser cut off a name comes back (`4-й Транзитний провулок`), also for the fuzzy search.
+- `match_method` is `phonetic`. `match_similarity` is 1 only for the very same name, at most 0.99 for the same sound with another spelling.
+- **On an index without the field nothing changes**: the fuzzy search answers as before. The API can be upgraded before the index is rebuilt.
+
+To add a language: rules in `helper/sound/` here and in `sound.js` of `docker/images/schema`, then a new import.
+
+**Files Modified**: `routes/v1.js`, `middleware/rankFuzzyMatches.js`, `query/autocomplete_fuzzy.js` (hard filters moved to `query/view/hard_filters.js`), `helper/splitStreetAndNumber.js`
+
+**Files Added**: `query/autocomplete_sound.js`, `middleware/rankSoundMatches.js`, `helper/soundSimilarity.js`, `helper/sound/index.js`, `helper/sound/pl.js`, `helper/sound/uk.js`, `query/view/hard_filters.js`
+
 ## Docker Image Details
 
 **Image name**: `tiskel/pelias-api:v1.0.6`

@@ -43,6 +43,14 @@ module.exports.tests.subject = function (test, common) {
     t.deepEqual(split({ text: 'Wejgla 9' }), { street: 'Wejgla', housenumber: '9' });
     t.end();
   });
+  test('a number the parser cut off the name comes back', (t) => {
+    const parsed = (text, street, housenumber) => split({ text, parsed_text: { street, housenumber } }).street;
+    t.equal(parsed('4-й Тланситний провулок 21, Житомир', 'й Тланситний провулок', '21'), '4-й Тланситний провулок');
+    t.equal(parsed('4-й Житомир', 'й Житомир', '4'), 'й Житомир');
+    t.equal(parsed('Київська 21, Житомир', 'Київська', '21'), 'Київська');
+    t.equal(parsed('12-14 High Street', 'High Street', '14'), 'High Street');
+    t.end();
+  });
   test('no letters: not a street', (t) => {
     t.equal(split({ text: '50-001' }), undefined);
     t.equal(split({}), undefined);
