@@ -13,7 +13,9 @@ module.exports.tests.view = function (test, common) {
   };
 
   test('street which starts with a number', (t) => {
-    const { multi_match } = JSON.parse(JSON.stringify(render({ street: '4-й Транзитний провулок', housenumber: '8' })));
+    const { constant_score } = JSON.parse(JSON.stringify(render({ street: '4-й Транзитний провулок', housenumber: '8' })));
+    const { multi_match } = constant_score.filter;
+    t.true(constant_score.boost > 1);
     t.equal(multi_match.type, 'phrase');
     t.equal(multi_match.query, '4-й Транзитний провулок 8', 'as in the name of the address');
     t.deepEqual(multi_match.fields, ['phrase.default', 'phrase.uk'], 'whole words, 8 is not 8а');

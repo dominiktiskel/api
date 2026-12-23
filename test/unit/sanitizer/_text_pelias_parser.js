@@ -79,6 +79,12 @@ module.exports.tests.text_parser = function (test, common) {
     street: '1-й провулок Кармелюка'
   }]);
 
+  cases.push(['провулок 4-й Транзитний 21', {
+    subject: 'провулок 4-й Транзитний 21',
+    housenumber: '21',
+    street: 'провулок 4-й Транзитний'
+  }]);
+
   // POL queries, streets which start with a number
   cases.push(['3 Maja 5', {
     subject: '3 Maja 5'

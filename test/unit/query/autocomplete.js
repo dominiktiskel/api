@@ -367,6 +367,24 @@ module.exports.tests.query = function(test, common) {
   });
 };
 
+module.exports.tests.street_ordinal = function(test, common) {
+  // the slop of the mandatory phrase
+  const slop = (text, parsed_text) => {
+    const query = generate({ text, parsed_text, tokens: ['a', 'b'], tokens_complete: ['a'], tokens_incomplete: ['b'] });
+    return JSON.parse(JSON.stringify(query)).body.query.bool.must[0].multi_match.slop;
+  };
+
+  test('street type before the number, on the map it can be last', function(t) {
+    t.equal(slop('провулок 4-й Транзитний 21', { subject: 'провулок 4-й Транзитний 21', street: 'провулок 4-й Транзитний', housenumber: '21' }), 4);
+    t.end();
+  });
+  test('any other street keeps the default', function(t) {
+    t.equal(slop('4-й Транзитний провулок 21', { subject: '4-й Транзитний провулок 21', street: '4-й Транзитний провулок', housenumber: '21' }), 3);
+    t.equal(slop('ulica 3 Maja 5', { subject: 'ulica 3 Maja 5' }), 3);
+    t.end();
+  });
+};
+
 module.exports.all = function (tape, common) {
 
   function test(name, testFunction) {
