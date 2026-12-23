@@ -19,6 +19,7 @@ var views = {
   focus_point_filter:         require('./view/focus_point_distance_filter'),
   ngrams_name_only_boost:     require('./view/ngrams_name_only_boost'),
   address_street_boost:       require('./view/address_street_boost'),
+  exact_house_boost:          require('./view/exact_house_boost'),
   category_type_boost:        require('./view/category_type_boost')
 };
 
@@ -65,6 +66,9 @@ query.score( views.ngrams_name_only_boost );
 
 // boost venues where the query matches their street name
 query.score( views.address_street_boost );
+
+// boost the exact housenumber on streets which start with a number
+query.score( views.exact_house_boost );
 
 // boost venues whose category matches a detected type word in the query
 query.score( views.category_type_boost );

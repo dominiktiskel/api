@@ -434,6 +434,17 @@ With `fuzzy=1` every result has `match_method` (`exact` or `fuzzy`), and fuzzy o
 
 **Files Added**: `query/autocomplete_fuzzy.js`, `middleware/rankFuzzyMatches.js`, `sanitizer/_fuzzy.js`, `helper/textSimilarity.js`, `helper/streetType.js`, `helper/splitStreetAndNumber.js`
 
+### Streets Starting with a Number (not released)
+
+Affects `/v1/autocomplete` (and `/v1/search` when libpostal found nothing, it then uses the same parser code), only names which start with a number and a Cyrillic ending: "4-й Транзитний провулок 21", "3-тя Садова вулиця 5". Every other query is sent to Elasticsearch unchanged.
+
+pelias-parser splits words on the hyphen and takes any number for a housenumber. The street became "й Транзитний провулок" and the 5th or the 7th lane could come first; "3-тя Садова вулиця 5" became the street "тя Садова вулиця", number 3.
+
+- `helper/streetOrdinal.js`: the number is hidden from the parser and put back in the parsed fields. "4й" is read as "4-й", as the map writes it. The housenumber goes last in `parsed_text.subject`, as in the names in the index.
+- `query/view/exact_house_boost.js`: house 8 before 8а on these streets.
+
+Not covered: the number without an ending ("4 Транзитний провулок 21") and the housenumber first ("21 4-й Транзитний провулок").
+
 ## Docker Image Details
 
 **Image name**: `tiskel/pelias-api:v1.0.6`
