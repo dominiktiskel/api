@@ -103,7 +103,8 @@ module.exports.tests.numberLast = function (test, common) {
 
 module.exports.tests.startsWithOrdinal = function (test, common) {
   test('only a number with a Cyrillic ending, at the start or after the type', (t) => {
-    ['4-й Транзитний провулок', '3-тя Садова вулиця', 'провулок 4-й Транзитний'].forEach((street) => t.true(startsWithOrdinal(street), street));
+    ['4-й Транзитний провулок', '3-тя Садова вулиця', 'провулок 4-й Транзитний']
+      .forEach((street) => t.true(startsWithOrdinal(street), street));
     ['3 Maja', '3-go Maja', '26th Street', 'Транзитний 4-й провулок', 'Садова вулиця', '', undefined]
       .forEach((street) => t.false(startsWithOrdinal(street), street));
     t.end();

@@ -375,11 +375,13 @@ module.exports.tests.street_ordinal = function(test, common) {
   };
 
   test('street type before the number, on the map it can be last', function(t) {
-    t.equal(slop('провулок 4-й Транзитний 21', { subject: 'провулок 4-й Транзитний 21', street: 'провулок 4-й Транзитний', housenumber: '21' }), 4);
+    t.equal(slop('провулок 4-й Транзитний 21',
+      { subject: 'провулок 4-й Транзитний 21', street: 'провулок 4-й Транзитний', housenumber: '21' }), 4);
     t.end();
   });
   test('any other street keeps the default', function(t) {
-    t.equal(slop('4-й Транзитний провулок 21', { subject: '4-й Транзитний провулок 21', street: '4-й Транзитний провулок', housenumber: '21' }), 3);
+    t.equal(slop('4-й Транзитний провулок 21',
+      { subject: '4-й Транзитний провулок 21', street: '4-й Транзитний провулок', housenumber: '21' }), 3);
     t.equal(slop('ulica 3 Maja 5', { subject: 'ulica 3 Maja 5' }), 3);
     t.end();
   });
