@@ -79,6 +79,14 @@ module.exports = (language) => {
   const sameName = (a, b) => _.isEqual(words(a).map(fold), words(b).map(fold)) &&
     (typeOf(a) || language.usualType) === (typeOf(b) || language.usualType);
 
+  // How alike two names from the index are, when they may be two spellings of one street. 0 for streets of another
+  // type or number: "1-й провулок Миру" is next to "2-й провулок Миру".
+  function alikeNames(a, b) {
+    const numbers = name => allWords(name).filter(word => /^\d/.test(word));
+    if ((typeOf(a) || language.usualType) !== (typeOf(b) || language.usualType) || !_.isEqual(numbers(a), numbers(b))) { return 0; }
+    return Math.max(compare(heard(a), b).similar, compare(heard(b), a).similar);
+  }
+
   // what the caller may have meant, as sounds: the whole name, or only its last word with a penalty for the words left out
   function heard(name) {
     const said = words(name);
@@ -136,5 +144,5 @@ module.exports = (language) => {
     return best;
   }
 
-  return { words, heard, compare, alike, sameName };
+  return { words, heard, compare, alike, sameName, alikeNames };
 };

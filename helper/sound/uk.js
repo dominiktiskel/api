@@ -57,6 +57,9 @@ module.exports = {
   clean,
   phones,
 
+  // A name written in Russian. The map has some addresses twice: Дерибасівська вулиця 10 and Дерибасовская улица 10.
+  foreign: /[ёъыэ]|(ая|ский)(?!\p{L})|(?<!\p{L})(улица|переулок|площадь|проезд|аллея|шоссе)(?!\p{L})/iu,
+
   // on Київській, Київську; on Луговому; Russian Киевская, на Киевской
   forms: word => [
     word, word.replace(/(ій|ої|ой|ая)$/, 'а'), word.replace(/(ськ|цьк|зьк|н|в)у$/, '$1а'), word.replace(/(ому|ім|ый)$/, 'ий')

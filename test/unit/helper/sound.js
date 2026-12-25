@@ -128,6 +128,21 @@ module.exports.tests.ukrainian = function (test, common) {
     t.false(uk.sameName('1-й провулок Миру', '2-й провулок Миру'));
     t.end();
   });
+  test('two names of the map that may be one street', (t) => {
+    t.true(uk.alikeNames('Дерибасівська вулиця', 'Дерибасовская улица') > 0.9);
+    t.equal(uk.alikeNames('Дерибасівська вулиця', 'Дерибасовская улица'), uk.alikeNames('Дерибасовская улица', 'Дерибасівська вулиця'));
+    t.true(uk.alikeNames('Велика Арнаутська вулиця', 'Мала Арнаутська вулиця') <= 0.9);
+    t.equal(uk.alikeNames('1-й провулок Миру', '2-й провулок Миру'), 0);
+    t.equal(uk.alikeNames('вулиця Миру', 'провулок Миру'), 0);
+    t.end();
+  });
+  test('a name written in Russian', (t) => {
+    ['Дерибасовская улица', 'Тираспольская', 'переулок Чехова', 'Никопольское шоссе', 'Малый провулок']
+      .forEach(name => t.true(uk.foreign.test(name), name));
+    ['Дерибасівська вулиця', 'Харківське шосе', 'провулок Чехова', 'Французький бульвар', 'Соборна площа']
+      .forEach(name => t.false(uk.foreign.test(name), name));
+    t.end();
+  });
 };
 
 module.exports.all = function (tape, common) {

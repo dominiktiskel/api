@@ -83,6 +83,61 @@ module.exports.tests.picking = function (test, common) {
   });
 };
 
+// 0.0004 of a degree of latitude is 44 metres
+module.exports.tests.spellings = function (test, common) {
+  const there = (name, number, lat, lon) => at(address(name, number, 'Одеса', 'Україна'), lat || 46.4843, lon || 30.7417);
+  const ask = (name, number) => ({ fuzzy: true, parsed_text: { street: name, housenumber: number || '10', admin: 'Одеса' } });
+  const ukrainian = (lat, number) => there('Дерибасівська вулиця', number || '10', lat);
+  const russian = (lat, number) => there('Дерибасовская улица', number || '10', lat);
+
+  test('one house written in Ukrainian and in Russian: the Ukrainian one', (t) => {
+    const res = run(ask('Дерібасовська'), [russian(46.4840), ukrainian()]);
+    t.deepEqual(names(res), ['Дерибасівська вулиця 10']);
+    t.equal(res.data[0].match_method, 'phonetic');
+    t.equal(res.data[0].match_similarity, 0.925);
+    t.end();
+  });
+  test('the Ukrainian one also when the Russian one sounds more like the searched one', (t) => {
+    t.deepEqual(names(run(ask('Дерибасовска'), [russian(), ukrainian()])), ['Дерибасівська вулиця 10']);
+    t.end();
+  });
+  test('only written in Russian: that one', (t) => {
+    t.deepEqual(names(run(ask('Дерібасовська'), [russian()])), ['Дерибасовская улица 10']);
+    t.end();
+  });
+  test('the same number in another place: none', (t) => {
+    t.deepEqual(names(run(ask('Дерібасовська'), [ukrainian(), russian(46.4848)])), []);
+    t.deepEqual(names(run(ask('Дерібасовська'), [ukrainian(), russian(), russian(46.4848)])), []);
+    t.end();
+  });
+  test('a house with a letter further on does not matter when both have the searched number', (t) => {
+    t.deepEqual(names(run(ask('Дерібасовська'), [ukrainian(), russian(), russian(46.4848, '10а')])), ['Дерибасівська вулиця 10']);
+    t.end();
+  });
+  test('two streets with alike names next to each other: none', (t) => {
+    const lanes = [there('1-й Транзитний провулок', '5'), there('2-й Транзитний провулок', '5')];
+    t.deepEqual(names(run(ask('Трансітний провулок', '5'), lanes)), []);
+    const sizes = [there('Велика Арнаутська вулиця', '5'), there('Мала Арнаутська вулиця', '5')];
+    t.deepEqual(names(run(ask('Арнавутська', '5'), sizes)), []);
+    t.end();
+  });
+  test('another street almost as alike still means none', (t) => {
+    t.deepEqual(names(run(ask('Дерібасовська'), [ukrainian(), russian(), there('Дерибазівська вулиця', '10', 46.49)])), []);
+    t.end();
+  });
+  test('the type before and after the name: the one with the searched number', (t) => {
+    const docs = () => [there('вулиця Варненська', '7г'), there('Варненська вулиця', '7')];
+    t.deepEqual(names(run(ask('Ворненська', '7'), docs())), ['Варненська вулиця 7']);
+    t.deepEqual(names(run(ask('Ворненська', '7г'), docs())), ['вулиця Варненська 7г']);
+    t.end();
+  });
+  test('two Polish spellings of one street', (t) => {
+    const docs = () => [address('Bolesława Prusa', '9'), address('Bolsława Prusa', '9')];
+    t.deepEqual(names(run(cleanFor('Bolesława Pruza'), docs())), ['Bolesława Prusa 9']);
+    t.end();
+  });
+};
+
 // routes/v1 runs the fuzzy query unless this one has left its type in res.meta
 module.exports.tests.next_query = function (test, common) {
   test('houses were compared: an empty answer is final', (t) => {

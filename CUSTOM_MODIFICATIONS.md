@@ -443,6 +443,7 @@ With `fuzzy=1` every result has `match_method` (`exact` or `fuzzy`), and fuzzy o
 - The index gives the candidates: houses in that town with that number whose street shares pieces of its sound with the searched name (`address_parts.street.sound_pl` and `sound_uk`, made by `docker/images/schema`). The names are then compared in the API, so rules and thresholds can change without a new import.
 - One street has to stand out: at least 0.75 alike, and 0.06 more than the next one. Otherwise nothing is returned.
 - When the street exists and only its number is unknown, no other street is offered.
+- Two records of one street are one street (v3.2.1). The map has some Ukrainian addresses twice, in Ukrainian and in Russian: `Дерибасівська вулиця 10` and `Дерибасовская улица 10`. They count as one when the names are more than 0.9 alike, with the same type and number in the name, and the houses are at most 50 m apart. The Ukrainian one is returned. The distance alone is not enough: `1-й` and `2-й Транзитний провулок` have the same housenumbers less than 100 m apart.
 - The letters of the searched name choose the language: Latin is Polish, Cyrillic is Ukrainian (with the letters and endings only Russian has).
 - In Ukrainian the type and the number of a street count, because many streets differ only in them: `вулиця Миру` and `провулок Миру`, `1-й` and `2-й провулок Кармелюка`.
 - With `fuzzy=1` a number the parser cut off a name comes back (`4-й Транзитний провулок`), also for the fuzzy search.
